@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================
+    // Helper Functions
+    // =====================================================
+
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user is the document owner
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Get user role from users collection
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Check if user has specific role
+    function hasRole(role) {
+      return isAuthenticated() && getUserRole() == role;
+    }
+
+    // Check if user is coach or admin
+    function isCoachOrAdmin() {
+      return isAuthenticated() && (getUserRole() == 'coach' || getUserRole() == 'admin');
+    }
+
+    // Check if user is parent
+    function isParent() {
+      return hasRole('parent');
+    }
+
+    // Check if user is admin
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    // =====================================================
+    // Users Collection
+    // =====================================================
+    // - Users can read their own document
+    // - Coaches can read all users (for student management)
+    // - Only the user or admin can update credits (via Cloud Functions)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isCoachOrAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && !('credits' in request.resource.data &&
+                       request.resource.data.credits != resource.data.credits)
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // =====================================================
+    // Sessions Collection
+    // =====================================================
+    // - Anyone authenticated can read sessions
+    // - Only coaches can create sessions (coachId must match auth uid)
+    // - Only the owning coach can update/delete their sessions
+    match /sessions/{sessionId} {
+      allow read: if isAuthenticated();
+      allow create: if isCoachOrAdmin() &&
+                      request.resource.data.coachId == request.auth.uid;
+      allow update: if isCoachOrAdmin() &&
+                      resource.data.coachId == request.auth.uid;
+      allow delete: if false; // Use status='cancelled' instead
+    }
+
+    // =====================================================
+    // Bookings Collection
+    // =====================================================
+    // - Parents can read their own bookings
+    // - Coaches can read bookings for their sessions
+    // - Parents can create bookings (parentId must match)
+    // - Only cancellation allowed by parent (status change)
+    // - Other updates handled by Cloud Functions
+    match /bookings/{bookingId} {
+      // Read: own bookings or coach viewing session bookings
+      allow read: if isOwner(resource.data.parentId) ||
+                    (isCoachOrAdmin() &&
+                     get(/databases/$(database)/documents/sessions/$(resource.data.sessionId)).data.coachId == request.auth.uid);
+
+      // Create: parents only, must be their own booking
+      allow create: if isParent() &&
+                      request.resource.data.parentId == request.auth.uid &&
+                      request.resource.data.status == 'PENDING';
+
+      // Update: only allow parent to cancel pending bookings
+      allow update: if isOwner(resource.data.parentId) &&
+                      resource.data.status == 'PENDING' &&
+                      request.resource.data.status == 'CANCELLED';
+
+      // Delete: never - use status changes
+      allow delete: if false;
+    }
+
+    // =====================================================
+    // Attendance Collection
+    // =====================================================
+    // - Parents can read their own attendance records
+    // - Coaches can read/write attendance for their sessions
+    // - Never delete (audit trail)
+    match /attendance/{attendanceId} {
+      allow read: if isOwner(resource.data.parentId) || isCoachOrAdmin();
+      allow create: if isCoachOrAdmin();
+      allow update: if isCoachOrAdmin();
+      allow delete: if false;
+    }
+
+    // =====================================================
+    // Slot Locks Collection
+    // =====================================================
+    // - Read only for authenticated users
+    // - All writes via Cloud Functions only
+    match /slotLocks/{lockId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // =====================================================
+    // Makeup Vouchers Collection
+    // =====================================================
+    // - Parents can read their vouchers
+    // - Coaches can create/update vouchers
+    match /makeupVouchers/{voucherId} {
+      allow read: if isOwner(resource.data.parentId) || isCoachOrAdmin();
+      allow create: if isCoachOrAdmin();
+      allow update: if isCoachOrAdmin() ||
+                      (isOwner(resource.data.parentId) &&
+                       request.resource.data.status == 'redeemed');
+      allow delete: if false;
+    }
+
+    // =====================================================
+    // Credit Logs Collection
+    // =====================================================
+    // - Users can read their own credit logs
+    // - All writes via Cloud Functions only
+    match /creditLogs/{logId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow write: if false;
+    }
+
+    // =====================================================
+    // Payment Logs Collection
+    // =====================================================
+    // - Admin only access
+    // - All writes via Cloud Functions only
+    match /paymentLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // =====================================================
+    // Reminder Tasks Collection
+    // =====================================================
+    // - Admin only access
+    // - All operations via Cloud Functions
+    match /reminderTasks/{taskId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

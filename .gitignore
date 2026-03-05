@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# Local tooling
+.serena/
+.claude/
+
+# Firebase / Node
+functions/node_modules/
+functions/lib/
+functions/firebase-debug.log*
+firebase-debug.log*
+
+# Env
+.env
+.env.*

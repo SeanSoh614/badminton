@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SportFlow 运动学院管理系统演示页面，包含总览、教练端与学员端。">
+  <title>SportFlow - 运动学院管理系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #eef2ff;
+      --bg-accent: #e0e7ff;
+      --surface: #ffffff;
+      --text-main: #1f2937;
+      --brand-green: #11998e;
+      --brand-lime: #38ef7d;
+      --focus-ring: #2f7cff;
+      --device-width: 440px;
+      --device-height: 956px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.14), transparent 35%),
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 35%),
+        linear-gradient(140deg, var(--bg-main) 0%, var(--bg-accent) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 72px 12px 12px;
+    }
+
+    .container {
+      background: var(--surface);
+      border-radius: 30px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      width: min(var(--device-width), calc(100vw - 24px));
+      height: min(var(--device-height), calc(100vh - 84px));
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 5px;
+      font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .menu {
+      padding: 20px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 18px 20px;
+      margin: 10px 0;
+      background: #f8f9fa;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .menu-item:hover {
+      background: #e8f5e9;
+      border-color: #4caf50;
+      transform: translateX(5px);
+    }
+
+    .menu-item:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 1px;
+    }
+
+    .menu-item .icon {
+      font-size: 28px;
+      margin-right: 15px;
+      width: 40px;
+      text-align: center;
+    }
+
+    .menu-item .text h3 {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 3px;
+    }
+
+    .menu-item .text p {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 20px 12px;
+    }
+
+    .portal-card {
+      border: 1px solid #dbe4ff;
+      border-radius: 12px;
+      background: #f8faff;
+      color: #1f2937;
+      text-decoration: none;
+      padding: 12px;
+      display: block;
+    }
+
+    .portal-card .title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .portal-card .desc {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 20px;
+      background: #f8f9fa;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 15px 10px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    .stat-box .number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    .footer {
+      padding: 15px 15px 90px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+      border-top: 1px solid #eee;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+      box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+      z-index: 20;
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      padding: 5px 15px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-item.active { background: #e0e7ff; }
+    .nav-item .icon { font-size: 20px; }
+    .nav-item .label { font-size: 11px; color: #666; margin-top: 3px; }
+    .nav-item.active .label { color: #334155; font-weight: 600; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 350px;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .attendance-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      margin: 10px 0;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .student-info {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #667eea;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+    }
+
+    .status-btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .status-btn.attended { background: #e8f5e9; color: #4caf50; }
+    .status-btn.attended.active { background: #4caf50; color: white; }
+    .status-btn.absent { background: #ffebee; color: #f44336; }
+    .status-btn.absent.active { background: #f44336; color: white; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.9;
+    }
+
+    .toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 30px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .view-switcher {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+    }
+
+    .view-switcher a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .view-switcher a:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: #ffffff;
+    }
+
+    .view-switcher a.active {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-top: 68px;
+      }
+
+      .view-switcher a {
+        padding: 7px 10px;
+      }
+
+      .menu {
+        padding: 16px;
+      }
+
+      .portal-grid {
+        padding: 0 16px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="view-switcher" aria-label="页面切换">
+    <a href="/index.html" data-view="index.html">总览</a>
+    <a href="/coach-app.html" data-view="coach-app.html">教练端</a>
+    <a href="/student-app.html" data-view="student-app.html">学员端</a>
+  </nav>
+  <div class="container">
+    <div class="header">
+      <h1>🏸 SportFlow</h1>
+      <p>运动学院教务管理系统</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="number">12</div>
+        <div class="label">今日课程</div>
+      </div>
+      <div class="stat-box">
+        <div class="number">48</div>
+        <div class="label">在读学员</div>
+      </div>
+      <div class="stat-box">
+        <div class="number">5</div>
+        <div class="label">待付款</div>
+      </div>
+    </div>
+
+    <div class="menu">
+      <div class="menu-item" onclick="openModal('attendance')" role="button" tabindex="0" data-modal="attendance">
+        <div class="icon">📋</div>
+        <div class="text">
+          <h3>课程打卡</h3>
+          <p>记录学员考勤，自动扣除课时</p>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="openModal('sessions')" role="button" tabindex="0" data-modal="sessions">
+        <div class="icon">📅</div>
+        <div class="text">
+          <h3>课程管理</h3>
+          <p>查看和管理所有课程安排</p>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="openModal('bookings')" role="button" tabindex="0" data-modal="bookings">
+        <div class="icon">🎫</div>
+        <div class="text">
+          <h3>预约管理</h3>
+          <p>处理学员报名和支付</p>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="openModal('credits')" role="button" tabindex="0" data-modal="credits">
+        <div class="icon">💳</div>
+        <div class="text">
+          <h3>课时余额</h3>
+          <p>查看学员剩余课时积分</p>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="openModal('reminders')" role="button" tabindex="0" data-modal="reminders">
+        <div class="icon">🔔</div>
+        <div class="text">
+          <h3>自动提醒</h3>
+          <p>低课时自动 WhatsApp 提醒</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="portal-grid" id="overview-portals">
+      <a class="portal-card" href="/coach-app.html">
+        <div class="title">👨‍🏫 进入教练端</div>
+        <div class="desc">日历、打卡、收入与教练设置</div>
+      </a>
+      <a class="portal-card" href="/student-app.html">
+        <div class="title">👨‍👩‍👦 进入学员端</div>
+        <div class="desc">预约、续费、记录与家长设置</div>
+      </a>
+    </div>
+
+    <div class="footer">
+      SportFlow MVP v1.0 | Firebase + Node.js
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" role="button" tabindex="0" data-action="home">
+        <div class="icon">🏠</div>
+        <div class="label">总览</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="coach">
+        <div class="icon">👨‍🏫</div>
+        <div class="label">教练端</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="student">
+        <div class="icon">👨‍🎓</div>
+        <div class="label">学员端</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="features">
+        <div class="icon">🧩</div>
+        <div class="label">功能</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Modal -->
+  <div class="modal" id="attendanceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📋 课程打卡</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#666;margin-bottom:15px;font-size:14px;">羽毛球初级班 - 周一上午 10:00 (MY)</p>
+
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar">林</div>
+            <div>
+              <div style="font-weight:bold">林俊杰</div>
+              <div style="font-size:12px;color:#666">剩余: 5 课时</div>
+            </div>
+          </div>
+          <button class="status-btn attended active" onclick="toggleStatus(this)">✓ 出席</button>
+        </div>
+
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar">N</div>
+            <div>
+              <div style="font-weight:bold">Nur Aisyah</div>
+              <div style="font-size:12px;color:#666">剩余: 3 课时</div>
+            </div>
+          </div>
+          <button class="status-btn attended active" onclick="toggleStatus(this)">✓ 出席</button>
+        </div>
+
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar">A</div>
+            <div>
+              <div style="font-weight:bold">Ahmad Firdaus</div>
+              <div style="font-size:12px;color:#666">剩余: 1 课时</div>
+            </div>
+          </div>
+          <button class="status-btn absent" onclick="toggleStatus(this)">✗ 缺席</button>
+        </div>
+
+        <button class="submit-btn" onclick="submitAttendance()">确认打卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sessions Modal -->
+  <div class="modal" id="sessionsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📅 今日课程</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#4caf50">10</div>
+            <div>
+              <div style="font-weight:bold">羽毛球初级班</div>
+              <div style="font-size:12px;color:#666">10:00-11:00 | 3/8 人</div>
+            </div>
+          </div>
+        </div>
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#ff9800">14</div>
+            <div>
+              <div style="font-weight:bold">羽毛球中级班</div>
+              <div style="font-size:12px;color:#666">14:00-15:30 | 6/8 人</div>
+            </div>
+          </div>
+        </div>
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#2196f3">16</div>
+            <div>
+              <div style="font-weight:bold">1对1私教课</div>
+              <div style="font-size:12px;color:#666">16:00-17:00 | 1/1 人</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credits Modal -->
+  <div class="modal" id="creditsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>💳 课时余额</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="attendance-item" style="background:#fff3e0">
+          <div class="student-info">
+            <div class="avatar" style="background:#ff9800">A</div>
+            <div>
+              <div style="font-weight:bold">Ahmad Firdaus</div>
+              <div style="font-size:12px;color:#ff9800">⚠️ 仅剩 1 课时</div>
+            </div>
+          </div>
+          <span style="color:#ff9800;font-weight:bold">1</span>
+        </div>
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar">N</div>
+            <div>
+              <div style="font-weight:bold">Nur Aisyah</div>
+              <div style="font-size:12px;color:#666">正常</div>
+            </div>
+          </div>
+          <span style="color:#4caf50;font-weight:bold">3</span>
+        </div>
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar">林</div>
+            <div>
+              <div style="font-weight:bold">林俊杰</div>
+              <div style="font-size:12px;color:#666">正常</div>
+            </div>
+          </div>
+          <span style="color:#4caf50;font-weight:bold">5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings Modal -->
+  <div class="modal" id="bookingsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🎫 预约管理</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#3949ab">RM</div>
+            <div>
+              <div style="font-weight:bold">Nur Aisyah · 初级班</div>
+              <div style="font-size:12px;color:#666">明日 10:00 | RM90 待付款</div>
+            </div>
+          </div>
+          <button class="status-btn attended active" onclick="confirmBooking(this)">确认</button>
+        </div>
+
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#00897b">MY</div>
+            <div>
+              <div style="font-weight:bold">Arjun Kumar · 1对1 私教</div>
+              <div style="font-size:12px;color:#666">今日 16:00 | 已付款</div>
+            </div>
+          </div>
+          <button class="status-btn attended active" onclick="confirmBooking(this)">已确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminders Modal -->
+  <div class="modal" id="remindersModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔔 自动提醒设置</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#1e88e5">W</div>
+            <div>
+              <div style="font-weight:bold">WhatsApp 低课时提醒</div>
+              <div style="font-size:12px;color:#666">课时 ≤ 1 时自动发送</div>
+            </div>
+          </div>
+          <button class="status-btn attended active" onclick="toggleReminder(this)">已开启</button>
+        </div>
+        <div class="attendance-item">
+          <div class="student-info">
+            <div class="avatar" style="background:#8e24aa">E</div>
+            <div>
+              <div style="font-weight:bold">课前 24h 邮件提醒</div>
+              <div style="font-size:12px;color:#666">家长和学员同步通知</div>
+            </div>
+          </div>
+          <button class="status-btn absent" onclick="toggleReminder(this)">未开启</button>
+        </div>
+        <button class="submit-btn" onclick="saveReminders()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">✅ 打卡成功！已扣除课时</div>
+
+  <script>
+    (() => {
+      const current = window.location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.view-switcher a').forEach((link) => {
+        if (link.dataset.view === current) link.classList.add('active');
+      });
+    })();
+
+    function openModal(type) {
+      const modal = document.getElementById(type + 'Modal');
+      if (!modal) {
+        showToast('该功能页面开发中');
+        return;
+      }
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+    }
+
+    function toggleStatus(btn) {
+      if (btn.classList.contains('attended')) {
+        btn.classList.remove('attended', 'active');
+        btn.classList.add('absent');
+        btn.textContent = '✗ 缺席';
+      } else {
+        btn.classList.remove('absent');
+        btn.classList.add('attended', 'active');
+        btn.textContent = '✓ 出席';
+      }
+    }
+
+    function submitAttendance() {
+      closeModal();
+      showToast('✅ 打卡成功！已扣除课时');
+    }
+
+    function confirmBooking(btn) {
+      btn.textContent = '已确认';
+      btn.classList.remove('absent');
+      btn.classList.add('attended', 'active');
+      showToast('✅ 预约状态已更新');
+    }
+
+    function toggleReminder(btn) {
+      const enabled = btn.classList.contains('attended');
+      if (enabled) {
+        btn.classList.remove('attended', 'active');
+        btn.classList.add('absent');
+        btn.textContent = '未开启';
+      } else {
+        btn.classList.remove('absent');
+        btn.classList.add('attended', 'active');
+        btn.textContent = '已开启';
+      }
+    }
+
+    function saveReminders() {
+      closeModal();
+      showToast('✅ 自动提醒设置已保存');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function setActiveNav(target) {
+      document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+        item.classList.toggle('active', item === target);
+      });
+    }
+
+    function handleBottomNav(item) {
+      const action = item.dataset.action;
+      setActiveNav(item);
+
+      if (action === 'coach') {
+        window.location.href = '/coach-app.html';
+        return;
+      }
+      if (action === 'student') {
+        window.location.href = '/student-app.html';
+        return;
+      }
+      if (action === 'features') {
+        const portal = document.getElementById('overview-portals');
+        if (portal) portal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('🧩 可从下方入口进入教练端或学员端');
+      }
+      if (action === 'home') {
+        document.querySelector('.container').scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Close modal when clicking outside
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    });
+
+    // Keyboard accessibility for action cards
+    document.querySelectorAll('.menu-item').forEach((item) => {
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openModal(item.dataset.modal);
+        }
+      });
+    });
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+      item.addEventListener('click', () => handleBottomNav(item));
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleBottomNav(item);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
