@@ -399,9 +399,9 @@
 </head>
 <body>
   <nav class="view-switcher" aria-label="页面切换">
-    <a href="/index.html" data-view="index.html">总览</a>
-    <a href="/coach-app.html" data-view="coach-app.html">教练端</a>
-    <a href="/student-app.html" data-view="student-app.html">学员端</a>
+    <a href="./index.html" data-view="index.html">总览</a>
+    <a href="./coach-app.html" data-view="coach-app.html">教练端</a>
+    <a href="./student-app.html" data-view="student-app.html">学员端</a>
   </nav>
   <div class="container">
     <div class="header">
@@ -467,11 +467,11 @@
     </div>
 
     <div class="portal-grid" id="overview-portals">
-      <a class="portal-card" href="/coach-app.html">
+      <a class="portal-card" href="./coach-app.html">
         <div class="title">👨‍🏫 进入教练端</div>
         <div class="desc">日历、打卡、收入与教练设置</div>
       </a>
-      <a class="portal-card" href="/student-app.html">
+      <a class="portal-card" href="./student-app.html">
         <div class="title">👨‍👩‍👦 进入学员端</div>
         <div class="desc">预约、续费、记录与家长设置</div>
       </a>
@@ -780,11 +780,11 @@
       setActiveNav(item);
 
       if (action === 'coach') {
-        window.location.href = '/coach-app.html';
+        window.location.href = './coach-app.html';
         return;
       }
       if (action === 'student') {
-        window.location.href = '/student-app.html';
+        window.location.href = './student-app.html';
         return;
       }
       if (action === 'features') {
