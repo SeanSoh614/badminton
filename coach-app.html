@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SportFlow 教练端演示：课程、打卡、提醒与学员管理。">
+  <title>SportFlow 教练端 - 学院管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f3f6ff;
+      --focus-ring: #2f7cff;
+      --ink: #111827;
+      --coach-brand-a: #1a237e;
+      --coach-brand-b: #3949ab;
+      --device-width: 440px;
+      --device-height: 956px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(57, 73, 171, 0.2), transparent 30%),
+        linear-gradient(180deg, #eef2ff 0%, var(--bg-main) 100%);
+      min-height: 100vh;
+      padding: 72px 12px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: min(var(--device-width), calc(100vw - 24px));
+      height: min(var(--device-height), calc(100vh - 84px));
+      margin: 0;
+      background: white;
+      min-height: 0;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+      border-radius: 30px;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--coach-brand-a) 0%, var(--coach-brand-b) 100%);
+      color: white;
+      padding: 20px;
+      padding-top: 50px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .header .subtitle { opacity: 0.8; font-size: 14px; margin-top: 5px; }
+
+    .avatar-coach {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .quick-stat {
+      text-align: center;
+      padding: 10px 5px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+    }
+
+    .quick-stat .num { font-size: 22px; font-weight: bold; }
+    .quick-stat .label { font-size: 11px; opacity: 0.8; margin-top: 3px; }
+
+    .section {
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title .more {
+      font-size: 13px;
+      color: #3949ab;
+      font-weight: normal;
+    }
+
+    .today-sessions {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .session-card {
+      min-width: 160px;
+      padding: 15px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .session-card:hover { transform: scale(1.02); }
+    .session-card.active { background: linear-gradient(135deg, #3949ab 0%, #1a237e 100%); color: white; }
+
+    .session-time {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .session-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .session-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .calendar-day {
+      border: 1px solid #dbe4ff;
+      background: #f8faff;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .calendar-day:hover {
+      border-color: #3949ab;
+      transform: translateY(-1px);
+    }
+
+    .calendar-day.active {
+      background: #3949ab;
+      border-color: #3949ab;
+      color: #ffffff;
+    }
+
+    .calendar-weekday {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .calendar-date {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0;
+      font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+    }
+
+    .calendar-count {
+      font-size: 11px;
+      color: #5b67a5;
+    }
+
+    .calendar-day.active .calendar-count {
+      color: #dbe4ff;
+    }
+
+    .student-list {
+      background: #f8f9fa;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .student-item:last-child { border-bottom: none; }
+    .student-item:hover { background: #f0f0f0; }
+
+    .student-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #3949ab;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-right: 12px;
+    }
+
+    .student-info { flex: 1; }
+    .student-name { font-weight: 600; font-size: 15px; }
+    .student-detail { font-size: 12px; color: #666; margin-top: 3px; }
+
+    .attendance-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .att-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      background: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+
+    .att-btn.check:hover, .att-btn.check.active {
+      border-color: #4caf50;
+      background: #4caf50;
+      color: white;
+    }
+    .att-btn.cross:hover, .att-btn.cross.active {
+      border-color: #f44336;
+      background: #f44336;
+      color: white;
+    }
+    .att-btn.excuse:hover, .att-btn.excuse.active {
+      border-color: #ff9800;
+      background: #ff9800;
+      color: white;
+    }
+
+    .submit-attendance {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .submit-attendance:hover { opacity: 0.9; }
+
+    .alert-card {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .alert-icon {
+      width: 40px;
+      height: 40px;
+      background: #ff9800;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-right: 12px;
+    }
+
+    .alert-text { flex: 1; }
+    .alert-title { font-weight: 600; font-size: 14px; color: #e65100; }
+    .alert-desc { font-size: 12px; color: #ff9800; margin-top: 3px; }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      transform: none;
+      width: 100%;
+      max-width: none;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+      box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      padding: 5px 15px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-item.active { background: #e8eaf6; }
+    .nav-item .icon { font-size: 22px; }
+    .nav-item .label { font-size: 11px; color: #666; margin-top: 3px; }
+    .nav-item.active .label { color: #3949ab; font-weight: 600; }
+
+    .nav-item:focus-visible,
+    .session-card:focus-visible,
+    .submit-attendance:focus-visible,
+    .att-btn:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .view-switcher {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+    }
+
+    .view-switcher a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .view-switcher a:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: #ffffff;
+    }
+
+    .view-switcher a.active {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 14px;
+      display: none;
+      z-index: 1000;
+    }
+
+    .toast.show { display: block; animation: fadeInDown 0.3s ease; }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .badge {
+      background: #f44336;
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: 5px;
+    }
+
+    .credits-warning { color: #ff9800; font-weight: bold; }
+
+    .income-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .income-card {
+      background: #f7f8ff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .income-label {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .income-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+      color: #1e3a8a;
+    }
+
+    .income-periods {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .income-period-btn {
+      border: 1px solid #dbe4ff;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .income-period-btn.active {
+      background: #3949ab;
+      border-color: #3949ab;
+      color: #ffffff;
+    }
+
+    .income-chart {
+      background: #f8faff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .income-bar-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .income-bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .income-day {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .income-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .income-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3949ab, #5c6bc0);
+    }
+
+    .income-amount {
+      font-size: 12px;
+      color: #1f2937;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .settlement-list {
+      background: #f8f9fa;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .settlement-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid #eceff1;
+    }
+
+    .settlement-item:last-child {
+      border-bottom: none;
+    }
+
+    .settlement-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .settlement-meta {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .settlement-status {
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-weight: 600;
+    }
+
+    .settlement-status.done {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .settlement-status.pending {
+      background: #fff3e0;
+      color: #ef6c00;
+    }
+
+    .profile-card {
+      background: #f7f8ff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eceff1;
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .profile-key {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .profile-value {
+      font-size: 13px;
+      color: #111827;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .setting-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .setting-btn.active {
+      background: #3949ab;
+      border-color: #3949ab;
+      color: #fff;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-top: 66px;
+      }
+
+      .view-switcher a {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="view-switcher" aria-label="页面切换">
+    <a href="/index.html" data-view="index.html">总览</a>
+    <a href="/coach-app.html" data-view="coach-app.html">教练端</a>
+    <a href="/student-app.html" data-view="student-app.html">学员端</a>
+  </nav>
+  <div class="app">
+    <div class="header" id="coach-home">
+      <div class="header-top">
+        <div>
+          <h1>👨‍🏫 教练工作台</h1>
+          <div class="subtitle">Hafiz 教练，今天有 3 节课</div>
+        </div>
+        <div class="avatar-coach">陈</div>
+      </div>
+      <div class="quick-stats">
+        <div class="quick-stat">
+          <div class="num">3</div>
+          <div class="label">今日课程</div>
+        </div>
+        <div class="quick-stat">
+          <div class="num">18</div>
+          <div class="label">待打卡</div>
+        </div>
+        <div class="quick-stat">
+          <div class="num">5</div>
+          <div class="label">低课时</div>
+        </div>
+        <div class="quick-stat">
+          <div class="num">RM2.4k</div>
+          <div class="label">本周收入</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="coach-alerts">
+      <div class="section-title">
+        ⚠️ 待处理提醒
+        <span class="badge">2</span>
+      </div>
+      <div class="alert-card">
+        <div class="alert-icon">💳</div>
+        <div class="alert-text">
+          <div class="alert-title">5位学员课时不足</div>
+          <div class="alert-desc">Ahmad Firdaus、Nur Aisyah 等需要续费提醒</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="coach-calendar">
+      <div class="section-title">
+        🗓️ 本周日历
+        <span class="more">3月 2026</span>
+      </div>
+      <div class="calendar-grid">
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周一', 2)">
+          <div class="calendar-weekday">一</div>
+          <div class="calendar-date">2</div>
+          <div class="calendar-count">2 节</div>
+        </div>
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周二', 1)">
+          <div class="calendar-weekday">二</div>
+          <div class="calendar-date">3</div>
+          <div class="calendar-count">1 节</div>
+        </div>
+        <div class="calendar-day active" onclick="selectCalendarDay(this, '周三', 3)">
+          <div class="calendar-weekday">三</div>
+          <div class="calendar-date">4</div>
+          <div class="calendar-count">3 节</div>
+        </div>
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周四', 2)">
+          <div class="calendar-weekday">四</div>
+          <div class="calendar-date">5</div>
+          <div class="calendar-count">2 节</div>
+        </div>
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周五', 1)">
+          <div class="calendar-weekday">五</div>
+          <div class="calendar-date">6</div>
+          <div class="calendar-count">1 节</div>
+        </div>
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周六', 4)">
+          <div class="calendar-weekday">六</div>
+          <div class="calendar-date">7</div>
+          <div class="calendar-count">4 节</div>
+        </div>
+        <div class="calendar-day" onclick="selectCalendarDay(this, '周日', 0)">
+          <div class="calendar-weekday">日</div>
+          <div class="calendar-date">8</div>
+          <div class="calendar-count">休息</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="coach-sessions">
+      <div class="section-title">
+        📅 今日课程
+        <span class="more">查看全部 →</span>
+      </div>
+      <div class="today-sessions">
+        <div class="session-card active" onclick="selectSession(this, 1)">
+          <div class="session-time">🕐 10:00 - 11:00</div>
+          <div class="session-name">羽毛球初级班</div>
+          <div class="session-meta">
+            <span>👥 6/8人</span>
+            <span>📍 1号场</span>
+          </div>
+        </div>
+        <div class="session-card" onclick="selectSession(this, 2)">
+          <div class="session-time">🕑 14:00 - 15:30</div>
+          <div class="session-name">羽毛球中级班</div>
+          <div class="session-meta">
+            <span>👥 8/8人</span>
+            <span>📍 2号场</span>
+          </div>
+        </div>
+        <div class="session-card" onclick="selectSession(this, 3)">
+          <div class="session-time">🕓 16:00 - 17:00</div>
+          <div class="session-name">1对1私教</div>
+          <div class="session-meta">
+            <span>👥 1/1人</span>
+            <span>📍 VIP室</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="coach-students">
+      <div class="section-title">
+        📋 课程打卡 - 羽毛球初级班
+      </div>
+      <div class="student-list">
+        <div class="student-item">
+          <div class="student-avatar">林</div>
+          <div class="student-info">
+            <div class="student-name">林俊杰</div>
+            <div class="student-detail">剩余 5 课时</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check active" onclick="markAttendance(this, 'check')" title="出席">✓</button>
+            <button class="att-btn cross" onclick="markAttendance(this, 'cross')" title="缺席">✗</button>
+            <button class="att-btn excuse" onclick="markAttendance(this, 'excuse')" title="请假">📝</button>
+          </div>
+        </div>
+        <div class="student-item">
+          <div class="student-avatar">N</div>
+          <div class="student-info">
+            <div class="student-name">Nur Aisyah</div>
+            <div class="student-detail">剩余 3 课时</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check active" onclick="markAttendance(this, 'check')">✓</button>
+            <button class="att-btn cross" onclick="markAttendance(this, 'cross')">✗</button>
+            <button class="att-btn excuse" onclick="markAttendance(this, 'excuse')">📝</button>
+          </div>
+        </div>
+        <div class="student-item">
+          <div class="student-avatar" style="background:#ff9800">A</div>
+          <div class="student-info">
+            <div class="student-name">Ahmad Firdaus <span class="credits-warning">⚠️</span></div>
+            <div class="student-detail credits-warning">仅剩 1 课时！</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check" onclick="markAttendance(this, 'check')">✓</button>
+            <button class="att-btn cross" onclick="markAttendance(this, 'cross')">✗</button>
+            <button class="att-btn excuse active" onclick="markAttendance(this, 'excuse')">📝</button>
+          </div>
+        </div>
+        <div class="student-item">
+          <div class="student-avatar">A</div>
+          <div class="student-info">
+            <div class="student-name">Arjun Kumar</div>
+            <div class="student-detail">剩余 8 课时</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check active" onclick="markAttendance(this, 'check')">✓</button>
+            <button class="att-btn cross" onclick="markAttendance(this, 'cross')">✗</button>
+            <button class="att-btn excuse" onclick="markAttendance(this, 'excuse')">📝</button>
+          </div>
+        </div>
+        <div class="student-item">
+          <div class="student-avatar">陈</div>
+          <div class="student-info">
+            <div class="student-name">陈美玲</div>
+            <div class="student-detail">剩余 6 课时</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check active" onclick="markAttendance(this, 'check')">✓</button>
+            <button class="att-btn cross" onclick="markAttendance(this, 'cross')">✗</button>
+            <button class="att-btn excuse" onclick="markAttendance(this, 'excuse')">📝</button>
+          </div>
+        </div>
+        <div class="student-item">
+          <div class="student-avatar" style="background:#ff9800">P</div>
+          <div class="student-info">
+            <div class="student-name">Priya Nair <span class="credits-warning">⚠️</span></div>
+            <div class="student-detail credits-warning">仅剩 1 课时！</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn check" onclick="markAttendance(this, 'check')">✓</button>
+            <button class="att-btn cross active" onclick="markAttendance(this, 'cross')">✗</button>
+            <button class="att-btn excuse" onclick="markAttendance(this, 'excuse')">📝</button>
+          </div>
+        </div>
+      </div>
+      <button class="submit-attendance" onclick="submitAttendance()">
+        ✅ 确认打卡 (6人)
+      </button>
+    </div>
+
+    <div class="section" id="coach-income">
+      <div class="section-title">
+        💰 教练收入
+        <span class="more" id="incomeSummaryLabel">本周</span>
+      </div>
+      <div class="income-periods">
+        <button class="income-period-btn active" onclick="selectIncomePeriod(this, '本周', 'RM2,420')">本周</button>
+        <button class="income-period-btn" onclick="selectIncomePeriod(this, '本月', 'RM9,860')">本月</button>
+        <button class="income-period-btn" onclick="selectIncomePeriod(this, '今年', 'RM112,300')">今年</button>
+      </div>
+      <div class="income-cards">
+        <div class="income-card">
+          <div class="income-label">总收入</div>
+          <div class="income-value" id="incomeTotal">RM2,420</div>
+        </div>
+        <div class="income-card">
+          <div class="income-label">课时收入</div>
+          <div class="income-value">RM2,120</div>
+        </div>
+        <div class="income-card">
+          <div class="income-label">私教收入</div>
+          <div class="income-value">RM300</div>
+        </div>
+      </div>
+      <div class="income-chart">
+        <div class="income-bar-row">
+          <div class="income-day">Mon</div>
+          <div class="income-track"><div class="income-fill" style="width: 45%"></div></div>
+          <div class="income-amount">RM280</div>
+        </div>
+        <div class="income-bar-row">
+          <div class="income-day">Tue</div>
+          <div class="income-track"><div class="income-fill" style="width: 58%"></div></div>
+          <div class="income-amount">RM360</div>
+        </div>
+        <div class="income-bar-row">
+          <div class="income-day">Wed</div>
+          <div class="income-track"><div class="income-fill" style="width: 80%"></div></div>
+          <div class="income-amount">RM500</div>
+        </div>
+        <div class="income-bar-row">
+          <div class="income-day">Thu</div>
+          <div class="income-track"><div class="income-fill" style="width: 64%"></div></div>
+          <div class="income-amount">RM400</div>
+        </div>
+        <div class="income-bar-row">
+          <div class="income-day">Fri</div>
+          <div class="income-track"><div class="income-fill" style="width: 51%"></div></div>
+          <div class="income-amount">RM320</div>
+        </div>
+      </div>
+      <div class="settlement-list">
+        <div class="settlement-item">
+          <div>
+            <div class="settlement-title">Bank Transfer · Maybank</div>
+            <div class="settlement-meta">2026-03-01 · Ref: SF-001283</div>
+          </div>
+          <span class="settlement-status done">已结算 RM1,950</span>
+        </div>
+        <div class="settlement-item">
+          <div>
+            <div class="settlement-title">Pending Settlement</div>
+            <div class="settlement-meta">预计 2026-03-08 入账</div>
+          </div>
+          <span class="settlement-status pending">待结算 RM470</span>
+        </div>
+      </div>
+      <button class="submit-attendance" onclick="requestPayout()">🏦 申请结算到银行</button>
+    </div>
+
+    <div class="section" id="coach-profile">
+      <div class="section-title">
+        👤 我的资料
+        <span class="more">已认证</span>
+      </div>
+      <div class="profile-card">
+        <div class="profile-row">
+          <div class="profile-key">姓名</div>
+          <div class="profile-value">Muhammad Hafiz</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-key">手机号</div>
+          <div class="profile-value">+60 12-889 7312</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-key">教学项目</div>
+          <div class="profile-value">羽毛球 · 初中高阶</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-key">所属场馆</div>
+          <div class="profile-value">PJ Sports Hub</div>
+        </div>
+      </div>
+      <div class="profile-card">
+        <div class="profile-row">
+          <div class="profile-key">自动提醒</div>
+          <button class="setting-btn active" onclick="toggleCoachSetting(this)">开启</button>
+        </div>
+        <div class="profile-row">
+          <div class="profile-key">收入周报邮件</div>
+          <button class="setting-btn active" onclick="toggleCoachSetting(this)">开启</button>
+        </div>
+        <div class="profile-row">
+          <div class="profile-key">学员签到推送</div>
+          <button class="setting-btn" onclick="toggleCoachSetting(this)">关闭</button>
+        </div>
+      </div>
+      <button class="submit-attendance" onclick="showToast('✅ 教练资料已同步')">💾 保存个人设置</button>
+    </div>
+
+    <div style="height: 100px;"></div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" role="button" tabindex="0" data-action="home" data-target="coach-home">
+        <div class="icon">🏠</div>
+        <div class="label">首页</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="calendar" data-target="coach-calendar">
+        <div class="icon">📅</div>
+        <div class="label">日历</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="students" data-target="coach-students">
+        <div class="icon">👥</div>
+        <div class="label">学员</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="income" data-target="coach-income">
+        <div class="icon">💰</div>
+        <div class="label">收入</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="profile" data-target="coach-profile">
+        <div class="icon">👤</div>
+        <div class="label">我的</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      const current = window.location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.view-switcher a').forEach((link) => {
+        if (link.dataset.view === current) link.classList.add('active');
+      });
+    })();
+
+    function selectSession(el, id) {
+      document.querySelectorAll('.session-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function selectCalendarDay(el, weekday, sessionCount) {
+      document.querySelectorAll('.calendar-day').forEach((day) => day.classList.remove('active'));
+      el.classList.add('active');
+      const message = sessionCount > 0
+        ? `🗓️ ${weekday}共有 ${sessionCount} 节课`
+        : `🗓️ ${weekday}无排课`;
+      showToast(message);
+    }
+
+    function markAttendance(btn, type) {
+      const btns = btn.parentElement.querySelectorAll('.att-btn');
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateAttendanceCount();
+    }
+
+    let coachToastTimer;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(coachToastTimer);
+      coachToastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function submitAttendance() {
+      showToast('✅ 打卡成功！已自动扣除课时');
+    }
+
+    function updateAttendanceCount() {
+      const total = document.querySelectorAll('.student-item').length;
+      const checked = document.querySelectorAll('.student-item .att-btn.check.active').length;
+      const submitBtn = document.querySelector('.submit-attendance');
+      if (submitBtn) submitBtn.textContent = `✅ 确认打卡 (${checked}/${total}人)`;
+    }
+
+    function selectIncomePeriod(btn, label, amount) {
+      document.querySelectorAll('.income-period-btn').forEach((item) => item.classList.remove('active'));
+      btn.classList.add('active');
+      const summary = document.getElementById('incomeSummaryLabel');
+      const total = document.getElementById('incomeTotal');
+      if (summary) summary.textContent = label;
+      if (total) total.textContent = amount;
+      showToast(`💰 已切换到${label}收入视图`);
+    }
+
+    function requestPayout() {
+      showToast('🏦 已提交结算申请，预计 1-2 个工作日到账');
+    }
+
+    function toggleCoachSetting(btn) {
+      const active = btn.classList.toggle('active');
+      btn.textContent = active ? '开启' : '关闭';
+    }
+
+    function scrollToSection(sectionId) {
+      const app = document.querySelector('.app');
+      const section = document.getElementById(sectionId);
+      if (!app || !section) return;
+
+      app.scrollTo({
+        top: Math.max(0, section.offsetTop - 10),
+        behavior: 'smooth',
+      });
+    }
+
+    function setActiveNav(target) {
+      document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+        item.classList.toggle('active', item === target);
+      });
+    }
+
+    function handleBottomNav(item) {
+      const action = item.dataset.action;
+      const target = item.dataset.target;
+      setActiveNav(item);
+
+      if (target) {
+        scrollToSection(target);
+      }
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+      item.addEventListener('click', () => handleBottomNav(item));
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleBottomNav(item);
+        }
+      });
+    });
+
+    updateAttendanceCount();
+  </script>
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SportFlow 学员端演示：课时、预约、补课券与上课记录。">
+  <title>SportFlow 学员端 - 我的课程</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #ecfdf5;
+      --focus-ring: #1d4ed8;
+      --ink: #111827;
+      --student-brand-a: #00695c;
+      --student-brand-b: #26a69a;
+      --device-width: 440px;
+      --device-height: 956px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(38, 166, 154, 0.18), transparent 30%),
+        linear-gradient(180deg, #f0fdfa 0%, var(--bg-main) 100%);
+      min-height: 100vh;
+      padding: 72px 12px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: min(var(--device-width), calc(100vw - 24px));
+      height: min(var(--device-height), calc(100vh - 84px));
+      margin: 0;
+      background: white;
+      min-height: 0;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+      border-radius: 30px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--student-brand-a) 0%, var(--student-brand-b) 100%);
+      color: white;
+      padding: 20px;
+      padding-top: 50px;
+      padding-bottom: 80px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-info h1 {
+      font-size: 22px;
+      font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .user-info .subtitle { opacity: 0.8; font-size: 14px; margin-top: 5px; }
+
+    .avatar {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .credits-card {
+      background: white;
+      border-radius: 20px;
+      margin: -60px 20px 20px;
+      padding: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+
+    .credits-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .credits-title {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .credits-number {
+      font-size: 48px;
+      font-weight: bold;
+      color: #00695c;
+    }
+
+    .credits-unit {
+      font-size: 16px;
+      color: #666;
+      margin-left: 5px;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #00695c 0%, #26a69a 100%);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .credits-progress {
+      background: #e0f2f1;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .credits-progress-bar {
+      background: linear-gradient(90deg, #00695c, #26a69a);
+      height: 100%;
+      width: 30%;
+      border-radius: 4px;
+    }
+
+    .credits-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 10px;
+    }
+
+    .section {
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title .more {
+      font-size: 13px;
+      color: #26a69a;
+      font-weight: normal;
+    }
+
+    .upcoming-class {
+      background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upcoming-class::before {
+      content: '🏸';
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+      font-size: 80px;
+      opacity: 0.2;
+    }
+
+    .class-badge {
+      display: inline-block;
+      background: #00695c;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .class-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #00695c;
+      margin-bottom: 8px;
+    }
+
+    .class-details {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .class-detail-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .book-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #00695c;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 15px;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+    }
+
+    .history-list {
+      background: #f8f9fa;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-date {
+      width: 50px;
+      text-align: center;
+      margin-right: 15px;
+    }
+
+    .history-date .day {
+      font-size: 22px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .history-date .month {
+      font-size: 11px;
+      color: #999;
+    }
+
+    .history-info { flex: 1; }
+    .history-name { font-weight: 600; font-size: 14px; }
+    .history-detail { font-size: 12px; color: #666; margin-top: 3px; }
+
+    .history-status {
+      padding: 5px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+    }
+
+    .status-attended { background: #e8f5e9; color: #4caf50; }
+    .status-absent { background: #ffebee; color: #f44336; }
+    .status-excused { background: #fff3e0; color: #ff9800; }
+    .status-upcoming { background: #e3f2fd; color: #2196f3; }
+
+    .voucher-card {
+      background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+      border-radius: 15px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      border: 2px dashed #ffb300;
+    }
+
+    .voucher-icon {
+      width: 50px;
+      height: 50px;
+      background: #ffb300;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-right: 15px;
+    }
+
+    .voucher-info { flex: 1; }
+    .voucher-title { font-weight: 600; color: #f57c00; }
+    .voucher-desc { font-size: 12px; color: #ff9800; margin-top: 3px; }
+
+    .voucher-use {
+      background: #ff9800;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      transform: none;
+      width: 100%;
+      max-width: none;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+      box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      padding: 5px 15px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-item.active { background: #e0f2f1; }
+    .nav-item .icon { font-size: 22px; }
+    .nav-item .label { font-size: 11px; color: #666; margin-top: 3px; }
+    .nav-item.active .label { color: #00695c; font-weight: 600; }
+
+    .book-btn:focus-visible,
+    .buy-btn:focus-visible,
+    .voucher-use:focus-visible,
+    .pay-btn:focus-visible,
+    .nav-item:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .view-switcher {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+    }
+
+    .view-switcher a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .view-switcher a:hover {
+      background: rgba(148, 163, 184, 0.2);
+      color: #ffffff;
+    }
+
+    .view-switcher a.active {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .package-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .package-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 15px 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .package-card:hover { border-color: #26a69a; }
+    .package-card.popular {
+      background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+      border-color: #26a69a;
+    }
+
+    .package-sessions { font-size: 24px; font-weight: bold; color: #00695c; }
+    .package-label { font-size: 11px; color: #666; }
+    .package-price { font-size: 14px; font-weight: 600; color: #333; margin-top: 8px; }
+    .package-discount { font-size: 10px; color: #f44336; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 1000;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: white;
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 430px;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 { font-size: 18px; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .modal-body { padding: 20px; }
+
+    .pay-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #00695c 0%, #26a69a 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 14px;
+      display: none;
+      z-index: 1001;
+    }
+
+    .toast.show { display: block; animation: fadeInDown 0.3s ease; }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .profile-panel {
+      background: #f3faf9;
+      border: 1px solid #d1fae5;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .profile-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .profile-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .profile-key {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .profile-val {
+      font-size: 13px;
+      color: #0f172a;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .profile-toggle {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .profile-toggle.active {
+      background: #00695c;
+      border-color: #00695c;
+      color: #ffffff;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-top: 66px;
+      }
+
+      .view-switcher a {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="view-switcher" aria-label="页面切换">
+    <a href="/index.html" data-view="index.html">总览</a>
+    <a href="/coach-app.html" data-view="coach-app.html">教练端</a>
+    <a href="/student-app.html" data-view="student-app.html">学员端</a>
+  </nav>
+  <div class="app">
+    <div class="header" id="student-home">
+      <div class="header-top">
+        <div class="user-info">
+          <h1>👋 你好，林俊杰家长</h1>
+          <div class="subtitle">林俊杰 · 羽毛球初级班</div>
+        </div>
+        <div class="avatar">👦</div>
+      </div>
+    </div>
+
+    <div class="credits-card" id="student-bookings">
+      <div class="credits-header">
+        <div>
+          <div class="credits-title">剩余课时</div>
+          <div>
+            <span class="credits-number" id="creditsNumber">5</span>
+            <span class="credits-unit">节课</span>
+          </div>
+        </div>
+        <button class="buy-btn" onclick="openModal('buy')">💳 续费购课</button>
+      </div>
+      <div class="credits-progress">
+        <div class="credits-progress-bar" id="creditsProgressBar" style="width: 50%;"></div>
+      </div>
+      <div class="credits-hint" id="creditsHint">已使用 5 节课，共购买 10 节课</div>
+    </div>
+
+    <div class="section" id="student-upcoming">
+      <div class="section-title">
+        📅 即将上课
+      </div>
+      <div class="upcoming-class">
+        <div class="class-badge">明天</div>
+        <div class="class-name">羽毛球初级班</div>
+        <div class="class-details">
+          <div class="class-detail-item">🕐 10:00-11:00</div>
+          <div class="class-detail-item">📍 体育中心1号场</div>
+          <div class="class-detail-item">👨‍🏫 Hafiz 教练</div>
+        </div>
+        <button class="book-btn" id="bookStatusBtn" onclick="toggleBookingStatus()">✅ 已预约 · 查看详情</button>
+      </div>
+    </div>
+
+    <div class="section" id="student-vouchers">
+      <div class="section-title">
+        🎫 我的补课券
+        <span class="more">全部 →</span>
+      </div>
+      <div class="voucher-card">
+        <div class="voucher-icon">🎫</div>
+        <div class="voucher-info">
+          <div class="voucher-title" id="voucherCountText">补课券 x 1</div>
+          <div class="voucher-desc">有效期至 2024-02-15</div>
+        </div>
+        <button class="voucher-use" onclick="useVoucher()">立即使用</button>
+      </div>
+    </div>
+
+    <div class="section" id="student-history">
+      <div class="section-title">
+        📋 上课记录
+        <span class="more">全部 →</span>
+      </div>
+      <div class="history-list">
+        <div class="history-item">
+          <div class="history-date">
+            <div class="day">20</div>
+            <div class="month">1月</div>
+          </div>
+          <div class="history-info">
+            <div class="history-name">羽毛球初级班</div>
+            <div class="history-detail">10:00-11:00 · Hafiz 教练</div>
+          </div>
+          <span class="history-status status-upcoming">即将上课</span>
+        </div>
+        <div class="history-item">
+          <div class="history-date">
+            <div class="day">15</div>
+            <div class="month">1月</div>
+          </div>
+          <div class="history-info">
+            <div class="history-name">羽毛球初级班</div>
+            <div class="history-detail">10:00-11:00 · Hafiz 教练</div>
+          </div>
+          <span class="history-status status-attended">已出席</span>
+        </div>
+        <div class="history-item">
+          <div class="history-date">
+            <div class="day">13</div>
+            <div class="month">1月</div>
+          </div>
+          <div class="history-info">
+            <div class="history-name">羽毛球初级班</div>
+            <div class="history-detail">10:00-11:00 · Hafiz 教练</div>
+          </div>
+          <span class="history-status status-excused">已请假</span>
+        </div>
+        <div class="history-item">
+          <div class="history-date">
+            <div class="day">08</div>
+            <div class="month">1月</div>
+          </div>
+          <div class="history-info">
+            <div class="history-name">羽毛球初级班</div>
+            <div class="history-detail">10:00-11:00 · Hafiz 教练</div>
+          </div>
+          <span class="history-status status-attended">已出席</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="student-profile">
+      <div class="section-title">
+        👤 我的
+        <span class="more">家长账号</span>
+      </div>
+      <div class="profile-panel">
+        <div class="profile-line">
+          <div class="profile-key">家长姓名</div>
+          <div class="profile-val">Lim Mei Ling</div>
+        </div>
+        <div class="profile-line">
+          <div class="profile-key">学员</div>
+          <div class="profile-val">林俊杰 · 初级班</div>
+        </div>
+        <div class="profile-line">
+          <div class="profile-key">联系方式</div>
+          <div class="profile-val">+60 12-778 2190</div>
+        </div>
+        <div class="profile-line">
+          <div class="profile-key">支付方式</div>
+          <div class="profile-val">FPX / Card</div>
+        </div>
+      </div>
+      <div class="profile-panel">
+        <div class="profile-line">
+          <div class="profile-key">课前 24h 提醒</div>
+          <button class="profile-toggle active" onclick="toggleProfileSetting(this)">开启</button>
+        </div>
+        <div class="profile-line">
+          <div class="profile-key">WhatsApp 通知</div>
+          <button class="profile-toggle active" onclick="toggleProfileSetting(this)">开启</button>
+        </div>
+        <div class="profile-line">
+          <div class="profile-key">营销消息</div>
+          <button class="profile-toggle" onclick="toggleProfileSetting(this)">关闭</button>
+        </div>
+      </div>
+      <button class="pay-btn" onclick="showToast('✅ 个人设置已保存')">💾 保存设置</button>
+    </div>
+
+    <div style="height: 100px;"></div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" role="button" tabindex="0" data-action="home" data-target="student-home">
+        <div class="icon">🏠</div>
+        <div class="label">首页</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="bookings" data-target="student-bookings">
+        <div class="icon">📅</div>
+        <div class="label">预约</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="history" data-target="student-history">
+        <div class="icon">📋</div>
+        <div class="label">记录</div>
+      </div>
+      <div class="nav-item" role="button" tabindex="0" data-action="profile" data-target="student-profile">
+        <div class="icon">👤</div>
+        <div class="label">我的</div>
+      </div>
+    </div>
+
+    <!-- Buy Modal -->
+    <div class="modal" id="buyModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>💳 购买课时包</h2>
+          <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="package-list">
+            <div class="package-card" onclick="selectPackage(this)" data-sessions="5" data-price="500">
+              <div class="package-sessions">5</div>
+              <div class="package-label">节课</div>
+              <div class="package-price">RM500</div>
+              <div class="package-discount">&nbsp;</div>
+            </div>
+            <div class="package-card popular" onclick="selectPackage(this)" data-sessions="10" data-price="900">
+              <div class="package-sessions">10</div>
+              <div class="package-label">节课</div>
+              <div class="package-price">RM900</div>
+              <div class="package-discount">省RM100</div>
+            </div>
+            <div class="package-card" onclick="selectPackage(this)" data-sessions="20" data-price="1600">
+              <div class="package-sessions">20</div>
+              <div class="package-label">节课</div>
+              <div class="package-price">RM1600</div>
+              <div class="package-discount">省RM400</div>
+            </div>
+          </div>
+          <button class="pay-btn" onclick="handlePay()">
+            立即支付 RM900
+          </button>
+          <p style="text-align:center;font-size:12px;color:#999;margin-top:15px;">
+            支持 Stripe / PayNow / 银行转账
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (() => {
+      const current = window.location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.view-switcher a').forEach((link) => {
+        if (link.dataset.view === current) link.classList.add('active');
+      });
+    })();
+
+    const STORAGE_KEY = 'sportflow_student_state_v1';
+    let toastTimer;
+
+    const studentState = loadStudentState();
+
+    function loadStudentState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (_) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+      return {
+        credits: 5,
+        totalPurchased: 10,
+        vouchers: 1,
+        booked: true,
+        selectedPackage: { sessions: 10, price: 900 },
+      };
+    }
+
+    function persistStudentState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentState));
+    }
+
+    function openModal(type) {
+      const modal = document.getElementById(type + 'Modal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+    }
+
+    function renderStudentState() {
+      const creditsEl = document.getElementById('creditsNumber');
+      const creditsHintEl = document.getElementById('creditsHint');
+      const progressEl = document.getElementById('creditsProgressBar');
+      const voucherEl = document.getElementById('voucherCountText');
+      const bookBtn = document.getElementById('bookStatusBtn');
+      const payBtn = document.querySelector('.pay-btn');
+
+      if (creditsEl) creditsEl.textContent = String(studentState.credits);
+      if (voucherEl) voucherEl.textContent = `补课券 x ${studentState.vouchers}`;
+
+      const used = Math.max(0, studentState.totalPurchased - studentState.credits);
+      if (creditsHintEl) creditsHintEl.textContent = `已使用 ${used} 节课，共购买 ${studentState.totalPurchased} 节课`;
+      if (progressEl) {
+        const width = Math.max(5, Math.min(100, (studentState.credits / studentState.totalPurchased) * 100));
+        progressEl.style.width = `${width}%`;
+      }
+
+      if (bookBtn) {
+        bookBtn.textContent = studentState.booked ? '✅ 已预约 · 查看详情' : '📅 立即预约课程';
+      }
+
+      if (payBtn) {
+        payBtn.textContent = `立即支付 RM${studentState.selectedPackage.price}`;
+      }
+    }
+
+    function selectPackage(el) {
+      document.querySelectorAll('.package-card').forEach(c => c.classList.remove('popular'));
+      el.classList.add('popular');
+      studentState.selectedPackage = {
+        sessions: Number(el.dataset.sessions || 10),
+        price: Number(el.dataset.price || 900),
+      };
+      persistStudentState();
+      renderStudentState();
+    }
+
+    function handlePay() {
+      closeModal();
+      showToast('🔄 正在处理支付...');
+      setTimeout(() => {
+        studentState.credits += studentState.selectedPackage.sessions;
+        studentState.totalPurchased += studentState.selectedPackage.sessions;
+        persistStudentState();
+        renderStudentState();
+        showToast(`✅ 充值成功 +${studentState.selectedPackage.sessions} 节课`);
+      }, 1000);
+    }
+
+    function toggleBookingStatus() {
+      studentState.booked = !studentState.booked;
+      persistStudentState();
+      renderStudentState();
+      if (studentState.booked) {
+        showToast('✅ 课程预约成功');
+      } else {
+        showToast('🗓️ 已取消本次预约');
+      }
+    }
+
+    function useVoucher() {
+      if (studentState.vouchers <= 0) {
+        showToast('⚠️ 当前没有可用补课券');
+        return;
+      }
+      studentState.vouchers -= 1;
+      persistStudentState();
+      renderStudentState();
+      showToast('🎫 补课券已使用，请选择补课时段');
+    }
+
+    function toggleProfileSetting(btn) {
+      const enabled = btn.classList.toggle('active');
+      btn.textContent = enabled ? '开启' : '关闭';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function scrollToSection(sectionId) {
+      const app = document.querySelector('.app');
+      const section = document.getElementById(sectionId);
+      if (!app || !section) return;
+
+      app.scrollTo({
+        top: Math.max(0, section.offsetTop - 10),
+        behavior: 'smooth',
+      });
+    }
+
+    function setActiveNav(target) {
+      document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+        item.classList.toggle('active', item === target);
+      });
+    }
+
+    function handleBottomNav(item) {
+      const action = item.dataset.action;
+      const target = item.dataset.target;
+      setActiveNav(item);
+
+      if (target) {
+        scrollToSection(target);
+      }
+
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+      item.addEventListener('click', () => handleBottomNav(item));
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleBottomNav(item);
+        }
+      });
+    });
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    });
+
+    renderStudentState();
+  </script>
+</body>
+</html>
